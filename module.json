@@ -1,0 +1,16 @@
+{
+  "name": "Appointment Management",
+  "owner": "Anushka",
+  "member": 7,
+  "route": "appointment-management/index.html",
+  "status": "complete",
+  "responsibilities": [
+    "Book appointments",
+    "Cancel and reschedule appointments",
+    "Doctor schedule",
+    "Calendar integration",
+    "Appointment history",
+    "Reminder system",
+    "Queue management"
+  ]
+}

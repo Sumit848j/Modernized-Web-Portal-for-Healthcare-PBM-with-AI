@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedAdmin | Management Dashboard</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary: #0f172a;
+            --sidebar-bg: #1e293b;
+            --bg-light: #f1f5f9;
+            --border: #cbd5e1;
+            --text-main: #334155;
+            --text-muted: #64748b;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Navigation Layout */
+        aside {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            color: #f8fafc;
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 10;
+        }
+
+        .brand {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #818cf8;
+            margin-bottom: 2rem;
+            padding-left: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .menu-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .menu-item {
+            padding: 0.8rem 1rem;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Main Workspace Wrapper */
+        main {
+            margin-left: 260px;
+            flex-grow: 1;
+            width: calc(100% - 260px);
+            padding: 2rem;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .admin-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .badge-role {
+            background-color: #e0e7ff;
+            color: var(--primary);
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.25rem;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        /* Tab Switch Configuration */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Cards & Modular Grids */
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .stat-card h3 {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .stat-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-top: 0.5rem;
+        }
+
+        /* Forms & Data Controls */
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid var(--border);
+            border-radius: 0.375rem;
+            font-size: 0.95rem;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            padding: 0.6rem 1.25rem;
+            border: none;
+            border-radius: 0.375rem;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        button:hover { background-color: var(--primary-dark); }
+        button.btn-danger { background-color: var(--danger); }
+        button.btn-secondary { background-color: #64748b; }
+
+        /* Structural Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th, td {
+            padding: 0.85rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .status-pill {
+            padding: 0.25rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .status-pill.active { background: #d1fae5; color: #065f46; }
+        .status-pill.warning { background: #ffedd5; color: #9a3412; }
+
+        /* CSS Graphics (Analytics Mockup) */
+        .mock-bar-chart {
+            display: flex;
+            align-items: flex-end;
+            gap: 1.5rem;
+            height: 200px;
+            padding-top: 2rem;
+            border-left: 2px solid var(--border);
+            border-bottom: 2px solid var(--border);
+            padding-left: 1rem;
+        }
+        .bar-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+        .bar {
+            width: 100%;
+            background: var(--primary);
+            border-radius: 4px 4px 0 0;
+            transition: height 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="brand">⚙️ MedAdmin Portal</div>
+        <ul class="menu-list">
+            <li class="menu-item active" data-tab="analytics">Analytics & KPI</li>
+            <li class="menu-item" data-tab="users">Manage Users</li>
+            <li class="menu-item" data-tab="pharmacies">Pharmacies</li>
+            <li class="menu-item" data-tab="medicines">Medicine Inventory</li>
+            <li class="menu-item" data-tab="reports">System Reports</li>
+            <li class="menu-item" data-tab="settings">System Settings</li>
+        </ul>
+    </aside>
+
+    <main>
+        <header>
+            <h2 id="view-title">Analytics & KPI</h2>
+            <div class="admin-profile">
+                <div>
+                    <strong>Alex Mercer</strong>
+                    <span class="badge-role">Super Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <section id="analytics" class="tab-content active">
+            <div class="grid-3">
+                <div class="card stat-card">
+                    <h3>Total System Revenue</h3>
+                    <div class="value">$142,380</div>
+                </div>
+                <div class="card stat-card">
+                    <h3>Active Prescriptions</h3>
+                    <div class="value">11,402</div>
+                </div>
+                <div class="card stat-card">
+                    <h3>System Health Metrics</h3>
+                    <div class="value" style="color: var(--success);">99.98%</div>
+                </div>
+            </div>
+            <div class="card">
+                <h3>Monthly Transaction Volume (Mock Chart)</h3>
+                <div class="mock-bar-chart">
+                    <div class="bar-container"><div class="bar" style="height: 40%;"></div><span>Apr</span></div>
+                    <div class="bar-container"><div class="bar" style="height: 65%;"></div><span>May</span></div>
+                    <div class="bar-container"><div class="bar" style="height: 90%;"></div><span>Jun</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="users" class="tab-content">
+            <div class="card">
+                <h3>System Users Platform Registry</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Name</th>
+                            <th>Role / Permission</th>
+                            <th>Account Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#USR-8821</td>
+                            <td>Dr. Sarah Jenkins</td>
+                            <td>Practitioner / Prescriber</td>
+                            <td><span class="status-pill active">Active</span></td>
+                            <td><button class="btn-danger" onclick="alert('User accounts must be deactivated via corporate MDM access control rules.')">Suspend</button></td>
+                        </tr>
+                        <tr>
+                            <td>#USR-9022</td>
+                            <td>John Doe</td>
+                            <td>Patient Access Tier</td>
+                            <td><span class="status-pill active">Active</span></td>
+                            <td><button class="btn-danger" onclick="alert('User accounts must be deactivated via corporate MDM access control rules.')">Suspend</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="pharmacies" class="tab-content">
+            <div class="card">
+                <h3>Registered Pharmacy Distribution Nodes</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Facility Code</th>
+                            <th>Location/Branch</th>
+                            <th>License Status</th>
+                            <th>Active Orders</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#PHR-CENTRAL</td>
+                            <td>Downtown Main Medical Plaza Suite A</td>
+                            <td><span class="status-pill active">Verified</span></td>
+                            <td>42 Orders Pending</td>
+                        </tr>
+                        <tr>
+                            <td>#PHR-NORTH</td>
+                            <td>Northridge Community Dispensary Row</td>
+                            <td><span class="status-pill warning">Audit Pending</span></td>
+                            <td>12 Orders Pending</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="medicines" class="tab-content">
+            <div class="card" style="margin-bottom: 2rem;">
+                <h3>Add New Managed Formulary Item</h3>
+                <form id="med-form" onsubmit="addMedicine(event)">
+                    <div class="form-row">
+                        <div>
+                            <label>Generic/Trade Name</label>
+                            <input type="text" id="med-name" placeholder="e.g., Metformin" required>
+                        </div>
+                        <div>
+                            <label>Classification Category</label>
+                            <select id="med-cat">
+                                <option>Antidiabetic</option>
+                                <option>Cardiovascular</option>
+                                <option>Antibiotic</option>
+                                <option>Analgesic</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Initial Stock Unit Count</label>
+                            <input type="number" id="med-stock" placeholder="5000" required>
+                        </div>
+                    </div>
+                    <button type="submit">Append Entry to Master Catalog</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Global Medicine Inventory Index</h3>
+                <table id="med-table">
+                    <thead>
+                        <tr>
+                            <th>SKU Identifier</th>
+                            <th>Medicine Name</th>
+                            <th>Therapeutic Class</th>
+                            <th>Stock Metrics Inventory</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>SKU-MET-01</td>
+                            <td>Metformin HCL 500mg</td>
+                            <td>Antidiabetic</td>
+                            <td>14,250 Units Available</td>
+                        </tr>
+                        <tr>
+                            <td>SKU-LIS-09</td>
+                            <td>Lisinopril 10mg Oral</td>
+                            <td>Cardiovascular</td>
+                            <td>8,100 Units Available</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="reports" class="tab-content">
+            <div class="card">
+                <h3>System Logs & Diagnostic Compliance Audits</h3>
+                <p style="margin-bottom: 1rem; color: var(--text-muted);">Compile compliance reporting indexes for regional legislative medical reviews instantly.</p>
+                <div style="display: flex; gap: 1rem;">
+                    <button onclick="alert('Exporting PDF dataset structure...')">Download Comprehensive Security Log Archive</button>
+                    <button class="btn-secondary" onclick="alert('Exporting CSV schema dataset...')">Export Medication Discrepancy Matrix (CSV)</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="settings" class="tab-content">
+            <div class="card">
+                <h3>Global Variables Configuration</h3>
+                <div class="form-row" style="margin-top: 1rem;">
+                    <div>
+                        <label>Application Programming Interface Environment</label>
+                        <select>
+                            <option>Production Environment Server (Live)</option>
+                            <option>Staging Environment Sandbox</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Enforce Two-Factor Authentication Core Mandate</label>
+                        <select>
+                            <option>Global Mandate (All Roles Checked)</option>
+                            <option>Conditional Privileged Access Tiers Only</option>
+                        </select>
+                    </div>
+                </div>
+                <button onclick="alert('Global system parameters successfully synchronized.')">Save System Parameters</button>
+            </div>
+        </section>
+    </main>
+<div style="text-align:right; margin:30px 0;">
+    <a href="Appointment%20Management.html" class="nav-btn">Next →</a>
+</div>
+
+<style>
+.nav-btn{
+    display:inline-block;
+    padding:12px 28px;
+    background:#4f46e5;
+    color:white;
+    text-decoration:none;
+    border-radius:6px;
+    font-size:16px;
+    font-weight:600;
+    transition:.3s;
+}
+
+.nav-btn:hover{
+    background:#4338ca;
+}
+</style>
+    <script>
+        const menuItems = document.querySelectorAll('.menu-item');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const viewTitle = document.getElementById('view-title');
+
+        // Clean Tab Navigation Routing Trigger
+        menuItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const destinationTab = item.getAttribute('data-tab');
+
+                menuItems.forEach(nav => nav.classList.remove('active'));
+                tabContents.forEach(content => content.classList.remove('active'));
+
+                item.classList.add('active');
+                document.getElementById(destinationTab).classList.add('active');
+                
+                // Text manipulation mapping view update
+                viewTitle.innerText = item.innerText;
+            });
+        });
+
+        // Dynamic State Addition Execution (Medicine Form Action Logic)
+        function addMedicine(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('med-name').value;
+            const category = document.getElementById('med-cat').value;
+            const stock = document.getElementById('med-stock').value;
+            const tableElement = document.getElementById('med-table').getElementsByTagName('tbody')[0];
+            
+            // Construct pseudo-unique identifier index parameters
+            const generatedSKU = `SKU-${name.substring(0,3).toUpperCase()}-${Math.floor(10 + Math.random() * 90)}`;
+            
+            const newRow = tableElement.insertRow();
+            newRow.innerHTML = `
+                <td>${generatedSKU}</td>
+                <td><strong>${name}</strong></td>
+                <td>${category}</td>
+                <td>${Number(stock).toLocaleString()} Units Available</td>
+            `;
+
+            document.getElementById('med-form').reset();
+            alert('Formulary record inserted into transient state dictionary context successfully.');
+        }
+          function nextPage() {
+    window.location.href = "Appointment%20Management.html";
+}
+    </script>
+</body>
+</html>

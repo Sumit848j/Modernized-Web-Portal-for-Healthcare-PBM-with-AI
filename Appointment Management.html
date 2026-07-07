@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Appointment Management - Anushka</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="index.html" aria-label="Appointment Management home">
+        <span class="brand-mark">A</span>
+        <span>
+          <strong>Appointments</strong>
+          <small>patient/small>
+        </span>
+      </a>
+
+      <nav class="side-nav" aria-label="Module navigation">
+        <a class="active" href="#dashboard"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+        <a href="#book"><i data-lucide="calendar-plus"></i><span>Book</span></a>
+        <a href="#schedule"><i data-lucide="stethoscope"></i><span>Doctor Schedule</span></a>
+        <a href="#queue"><i data-lucide="list-ordered"></i><span>Queue</span></a>
+        <a href="#reminders"><i data-lucide="bell-ring"></i><span>Reminders</span></a>
+        <a href="#history"><i data-lucide="history"></i><span>History</span></a>
+      </nav>
+
+      <div class="side-card">
+        <p class="eyebrow">Today</p>
+        <strong id="sidebarToday">--</strong>
+        <span id="sidebarStatus">Clinic schedule ready</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar" id="dashboard">
+        <div>
+          <p class="eyebrow">Hospital Operations</p>
+          <h1>Appointment Management</h1>
+          <p>Booking, rescheduling, doctor availability, reminders, calendar export, patient history, and queue flow.</p>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button" id="sendDueReminders" type="button" title="Send due reminders" aria-label="Send due reminders">
+            <i data-lucide="send"></i>
+          </button>
+          <button class="primary-action" type="button" data-scroll-target="book">
+            <i data-lucide="calendar-plus"></i>
+            <span>Book Appointment</span>
+          </button>
+          <div class="user-chip" aria-label="Module owner">
+            <span>P</span>
+            <div>
+              <strong>Patient</strong>
+            
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="kpi-grid" aria-label="Appointment summary">
+        <article class="kpi-card">
+          <span class="kpi-icon blue"><i data-lucide="calendar-days"></i></span>
+          <div>
+            <p>Today Appointments</p>
+            <strong id="statToday">0</strong>
+            <small id="statTodayMeta">0 confirmed</small>
+          </div>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-icon green"><i data-lucide="user-check"></i></span>
+          <div>
+            <p>Waiting Queue</p>
+            <strong id="statQueue">0</strong>
+            <small id="statQueueMeta">0 in service</small>
+          </div>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-icon amber"><i data-lucide="bell"></i></span>
+          <div>
+            <p>Reminders Due</p>
+            <strong id="statReminders">0</strong>
+            <small id="statRemindersMeta">Pending messages</small>
+          </div>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-icon rose"><i data-lucide="calendar-x"></i></span>
+          <div>
+            <p>Cancelled</p>
+            <strong id="statCancelled">0</strong>
+            <small>This week</small>
+          </div>
+        </article>
+      </section>
+
+      <section class="control-band">
+        <div class="filter-group">
+          <label for="searchInput">Search</label>
+          <div class="input-shell">
+            <i data-lucide="search"></i>
+            <input id="searchInput" type="search" placeholder="Patient, phone, doctor">
+          </div>
+        </div>
+        <div class="filter-group">
+          <label for="dateFilter">Date</label>
+          <input id="dateFilter" type="date">
+        </div>
+        <div class="filter-group">
+          <label for="doctorFilter">Doctor</label>
+          <select id="doctorFilter"></select>
+        </div>
+        <div class="filter-group">
+          <label for="statusFilter">Status</label>
+          <select id="statusFilter">
+            <option value="all">All Statuses</option>
+            <option value="Booked">Booked</option>
+            <option value="Confirmed">Confirmed</option>
+            <option value="Completed">Completed</option>
+            <option value="Cancelled">Cancelled</option>
+            <option value="No Show">No Show</option>
+          </select>
+        </div>
+        <button class="secondary-action" id="resetFilters" type="button">
+          <i data-lucide="rotate-ccw"></i>
+          <span>Reset</span>
+        </button>
+      </section>
+
+      <section class="panel appointments-panel" aria-labelledby="appointmentsTitle">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Live Registry</p>
+            <h2 id="appointmentsTitle">Appointments</h2>
+          </div>
+          <div class="panel-actions">
+            <button class="secondary-action" id="exportFiltered" type="button">
+              <i data-lucide="calendar-arrow-down"></i>
+              <span>Export Calendar</span>
+            </button>
+            <button class="secondary-action" id="clearDemo" type="button">
+              <i data-lucide="refresh-cw"></i>
+              <span>Reset Demo</span>
+            </button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Date and Time</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Queue</th>
+                <th>Reminder</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="appointmentTable"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="emptyAppointments" hidden>
+          <i data-lucide="calendar-search"></i>
+          <strong>No appointments found</strong>
+          <span>Adjust filters or create a new booking.</span>
+        </div>
+      </section>
+
+      <div class="content-grid">
+        <section class="panel booking-panel" id="book" aria-labelledby="bookTitle">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Booking Desk</p>
+              <h2 id="bookTitle">Book Appointment</h2>
+            </div>
+            <span class="soft-badge" id="bookingBadge">New</span>
+          </div>
+          <form id="appointmentForm" class="booking-form">
+            <input type="hidden" id="editingId">
+            <div class="form-row">
+              <label for="patientName">Patient Name</label>
+              <input id="patientName" type="text" required placeholder="Enter patient name">
+            </div>
+            <div class="form-row">
+              <label for="patientPhone">Phone</label>
+              <input id="patientPhone" type="tel" required placeholder="+91 98765 43210">
+            </div>
+            <div class="form-row">
+              <label for="appointmentDate">Date</label>
+              <input id="appointmentDate" type="date" required>
+            </div>
+            <div class="form-row">
+              <label for="doctorSelect">Doctor</label>
+              <select id="doctorSelect" required></select>
+            </div>
+            <div class="form-row">
+              <label for="timeSelect">Time</label>
+              <select id="timeSelect" required></select>
+            </div>
+            <div class="form-row">
+              <label for="appointmentType">Visit Type</label>
+              <select id="appointmentType" required>
+                <option>Consultation</option>
+                <option>Follow-up</option>
+                <option>Diagnostic Review</option>
+                <option>Emergency Slot</option>
+                <option>Teleconsultation</option>
+              </select>
+            </div>
+            <div class="form-row full">
+              <label for="notes">Clinical Notes</label>
+              <textarea id="notes" rows="3" placeholder="Symptoms, priority, referral, or room preference"></textarea>
+            </div>
+            <div class="reminder-options full" aria-label="Reminder preferences">
+              <label class="check-option">
+                <input id="remind24" type="checkbox" checked>
+                <span>24h reminder</span>
+              </label>
+              <label class="check-option">
+                <input id="remind2" type="checkbox" checked>
+                <span>2h reminder</span>
+              </label>
+              <label class="check-option">
+                <input id="priorityCheck" type="checkbox">
+                <span>Priority queue</span>
+              </label>
+            </div>
+            <div class="form-actions full">
+              <button class="primary-action" type="submit">
+                <i data-lucide="save"></i>
+                <span id="submitLabel">Save Appointment</span>
+              </button>
+              <button class="secondary-action" id="cancelEdit" type="button" hidden>
+                <i data-lucide="x"></i>
+                <span>Cancel Edit</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="panel schedule-panel" id="schedule" aria-labelledby="scheduleTitle">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Availability</p>
+              <h2 id="scheduleTitle">Doctor Schedule</h2>
+            </div>
+            <input id="scheduleDate" type="date" aria-label="Schedule date">
+          </div>
+          <div class="doctor-list" id="doctorSchedule"></div>
+        </section>
+      </div>
+
+      <div class="content-grid secondary-grid">
+        <section class="panel queue-panel" id="queue" aria-labelledby="queueTitle">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Front Desk</p>
+              <h2 id="queueTitle">Queue Management</h2>
+            </div>
+            <button class="primary-action compact" id="callNext" type="button">
+              <i data-lucide="megaphone"></i>
+              <span>Call Next</span>
+            </button>
+          </div>
+          <div class="queue-list" id="queueList"></div>
+          <div class="empty-state compact-empty" id="emptyQueue" hidden>
+            <i data-lucide="clipboard-check"></i>
+            <strong>Queue clear</strong>
+            <span>No waiting patients for selected date.</span>
+          </div>
+        </section>
+
+        <section class="panel reminders-panel" id="reminders" aria-labelledby="remindersTitle">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">Reminder System</p>
+              <h2 id="remindersTitle">Reminder Queue</h2>
+            </div>
+            <button class="secondary-action" id="sendRemindersPanel" type="button">
+              <i data-lucide="messages-square"></i>
+              <span>Send Due</span>
+            </button>
+          </div>
+          <div class="reminder-list" id="reminderList"></div>
+          <div class="empty-state compact-empty" id="emptyReminders" hidden>
+            <i data-lucide="bell-off"></i>
+            <strong>No reminders due</strong>
+            <span>Upcoming reminders are already up to date.</span>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel calendar-panel" aria-labelledby="calendarTitle">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Calendar Integration</p>
+            <h2 id="calendarTitle">Calendar Export</h2>
+          </div>
+          <div class="panel-actions">
+            <button class="secondary-action" id="copySummary" type="button">
+              <i data-lucide="copy"></i>
+              <span>Copy Summary</span>
+            </button>
+            <button class="primary-action compact" id="exportToday" type="button">
+              <i data-lucide="download"></i>
+              <span>Export Today</span>
+            </button>
+          </div>
+        </div>
+        <div class="integration-grid">
+          <article>
+            <span class="integration-icon"><i data-lucide="calendar-check"></i></span>
+            <strong>ICS calendar file</strong>
+            <p>Downloads open in Google Calendar, Outlook, Apple Calendar, and most hospital calendar systems.</p>
+          </article>
+          <article>
+            <span class="integration-icon"><i data-lucide="clock-3"></i></span>
+            <strong>Reminder readiness</strong>
+            <p id="reminderReadiness">Pending reminders are monitored for today and tomorrow.</p>
+          </article>
+          <article>
+            <span class="integration-icon"><i data-lucide="users"></i></span>
+            <strong>Queue synced to visits</strong>
+            <p>Check-in, call, no-show, and completion actions are reflected in appointment history.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel history-panel" id="history" aria-labelledby="historyTitle">
+        <div class="panel-header">
+          <div>
+            <p class="eyebrow">Audit Trail</p>
+            <h2 id="historyTitle">Appointment History</h2>
+          </div>
+          <button class="secondary-action" id="clearHistory" type="button">
+            <i data-lucide="trash-2"></i>
+            <span>Clear History</span>
+          </button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+        <div class="empty-state compact-empty" id="emptyHistory" hidden>
+          <i data-lucide="history"></i>
+          <strong>No history yet</strong>
+          <span>New actions will appear here.</span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" hidden>
+    <section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="dialog-icon"><i data-lucide="alert-triangle"></i></div>
+      <h2 id="confirmTitle">Confirm Action</h2>
+      <p id="confirmMessage">Are you sure?</p>
+      <div class="dialog-actions">
+        <button class="secondary-action" id="modalCancel" type="button">Keep</button>
+        <button class="danger-action" id="modalConfirm" type="button">Confirm</button>
+      </div>
+    </section>
+  </div>
+<div style="text-align:right; margin-top:30px;">
+    <button class="btn" style="width:280px;" onclick="goToNextPage()">
+        Next Page →
+    </button>
+</div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
